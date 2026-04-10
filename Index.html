@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lamar Turner — Finance & Technology</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --black: #080808;
+    --off-black: #111111;
+    --charcoal: #1a1a1a;
+    --gold: #c9a84c;
+    --gold-light: #e8c97e;
+    --cream: #f5f0e8;
+    --muted: #888;
+    --border: rgba(201,168,76,0.2);
+  }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+background: var(–black);
+color: var(–cream);
+font-family: ‘Instrument Sans’, sans-serif;
+overflow-x: hidden;
+cursor: none;
+}
+
+/* Custom cursor */
+.cursor {
+width: 10px; height: 10px;
+background: var(–gold);
+border-radius: 50%;
+position: fixed;
+pointer-events: none;
+z-index: 9999;
+transition: transform 0.15s ease;
+mix-blend-mode: difference;
+}
+.cursor-ring {
+width: 36px; height: 36px;
+border: 1px solid var(–gold);
+border-radius: 50%;
+position: fixed;
+pointer-events: none;
+z-index: 9998;
+transition: all 0.25s ease;
+mix-blend-mode: difference;
+}
+
+/* Noise overlay */
+body::before {
+content: ‘’;
+position: fixed; inset: 0;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘noise’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23noise)’ opacity=‘0.04’/%3E%3C/svg%3E”);
+pointer-events: none;
+z-index: 9997;
+opacity: 0.5;
+}
+
+/* NAV */
+nav {
+position: fixed;
+top: 0; left: 0; right: 0;
+z-index: 100;
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 28px 60px;
+border-bottom: 1px solid transparent;
+transition: border-color 0.4s, background 0.4s;
+}
+nav.scrolled {
+background: rgba(8,8,8,0.92);
+backdrop-filter: blur(12px);
+border-bottom-color: var(–border);
+}
+.nav-logo {
+font-family: ‘Playfair Display’, serif;
+font-size: 1.15rem;
+letter-spacing: 0.02em;
+color: var(–gold);
+text-decoration: none;
+}
+.nav-links {
+display: flex;
+gap: 40px;
+list-style: none;
+}
+.nav-links a {
+color: var(–muted);
+text-decoration: none;
+font-size: 0.78rem;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+transition: color 0.3s;
+}
+.nav-links a:hover { color: var(–gold); }
+
+/* HERO */
+.hero {
+min-height: 100vh;
+display: grid;
+grid-template-columns: 1fr 1fr;
+position: relative;
+overflow: hidden;
+}
+
+.hero-left {
+display: flex;
+flex-direction: column;
+justify-content: flex-end;
+padding: 0 60px 80px;
+position: relative;
+z-index: 2;
+}
+
+.hero-tag {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.7rem;
+letter-spacing: 0.2em;
+color: var(–gold);
+text-transform: uppercase;
+margin-bottom: 28px;
+opacity: 0;
+animation: fadeUp 0.8s 0.3s forwards;
+}
+
+.hero-name {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(3.5rem, 6vw, 6.5rem);
+font-weight: 900;
+line-height: 0.95;
+letter-spacing: -0.02em;
+opacity: 0;
+animation: fadeUp 0.9s 0.5s forwards;
+}
+.hero-name span { color: var(–gold); display: block; }
+
+.hero-title {
+margin-top: 32px;
+font-size: 0.85rem;
+letter-spacing: 0.06em;
+color: var(–muted);
+max-width: 360px;
+line-height: 1.8;
+opacity: 0;
+animation: fadeUp 0.9s 0.7s forwards;
+}
+
+.hero-cta {
+margin-top: 48px;
+display: flex;
+gap: 20px;
+opacity: 0;
+animation: fadeUp 0.9s 0.9s forwards;
+}
+.btn-primary {
+padding: 14px 36px;
+background: var(–gold);
+color: var(–black);
+font-family: ‘DM Mono’, monospace;
+font-size: 0.72rem;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+text-decoration: none;
+transition: background 0.3s, transform 0.2s;
+}
+.btn-primary:hover { background: var(–gold-light); transform: translateY(-2px); }
+.btn-ghost {
+padding: 14px 36px;
+border: 1px solid var(–border);
+color: var(–cream);
+font-family: ‘DM Mono’, monospace;
+font-size: 0.72rem;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+text-decoration: none;
+transition: border-color 0.3s, color 0.3s, transform 0.2s;
+}
+.btn-ghost:hover { border-color: var(–gold); color: var(–gold); transform: translateY(-2px); }
+
+.hero-right {
+position: relative;
+overflow: hidden;
+}
+
+.hero-img-wrapper {
+position: absolute;
+inset: 0;
+opacity: 0;
+animation: fadeIn 1.2s 0.2s forwards;
+}
+
+.hero-img-wrapper img {
+width: 100%; height: 100%;
+object-fit: cover;
+object-position: center top;
+filter: grayscale(30%) contrast(1.05);
+}
+
+/* Gold gradient overlay on image */
+.hero-img-wrapper::after {
+content: ‘’;
+position: absolute; inset: 0;
+background: linear-gradient(to right, var(–black) 0%, transparent 30%),
+linear-gradient(to top, var(–black) 0%, transparent 40%);
+}
+
+/* Vertical text on side */
+.hero-vert {
+position: absolute;
+right: 60px;
+top: 50%;
+transform: translateY(-50%) rotate(90deg);
+font-family: ‘DM Mono’, monospace;
+font-size: 0.65rem;
+letter-spacing: 0.25em;
+color: var(–gold);
+opacity: 0.6;
+z-index: 3;
+white-space: nowrap;
+}
+
+/* Scroll indicator */
+.scroll-indicator {
+position: absolute;
+bottom: 40px;
+left: 60px;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 8px;
+opacity: 0;
+animation: fadeIn 1s 1.4s forwards;
+z-index: 3;
+}
+.scroll-indicator span {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.6rem;
+letter-spacing: 0.2em;
+color: var(–muted);
+text-transform: uppercase;
+writing-mode: vertical-lr;
+}
+.scroll-line {
+width: 1px;
+height: 60px;
+background: linear-gradient(to bottom, var(–gold), transparent);
+animation: scrollPulse 2s infinite;
+}
+
+/* SECTION COMMONS */
+section { padding: 120px 60px; }
+.section-label {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.65rem;
+letter-spacing: 0.25em;
+color: var(–gold);
+text-transform: uppercase;
+margin-bottom: 16px;
+display: flex;
+align-items: center;
+gap: 16px;
+}
+.section-label::before {
+content: ‘’;
+width: 30px;
+height: 1px;
+background: var(–gold);
+}
+.section-title {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(2rem, 3.5vw, 3.2rem);
+font-weight: 700;
+line-height: 1.1;
+margin-bottom: 20px;
+}
+
+/* ABOUT */
+#about {
+display: grid;
+grid-template-columns: 1fr 1.2fr;
+gap: 80px;
+align-items: center;
+background: var(–off-black);
+border-top: 1px solid var(–border);
+border-bottom: 1px solid var(–border);
+}
+
+.about-text p {
+color: var(–muted);
+line-height: 1.9;
+font-size: 0.92rem;
+margin-bottom: 20px;
+}
+.about-text p strong { color: var(–cream); }
+
+.about-stats {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 2px;
+}
+.stat-box {
+background: var(–charcoal);
+padding: 36px 30px;
+border: 1px solid var(–border);
+transition: border-color 0.3s;
+}
+.stat-box:hover { border-color: var(–gold); }
+.stat-num {
+font-family: ‘Playfair Display’, serif;
+font-size: 2.8rem;
+font-weight: 900;
+color: var(–gold);
+line-height: 1;
+margin-bottom: 8px;
+}
+.stat-label {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.65rem;
+letter-spacing: 0.15em;
+color: var(–muted);
+text-transform: uppercase;
+}
+
+/* SKILLS */
+#skills { background: var(–black); }
+.skills-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 1px;
+margin-top: 60px;
+background: var(–border);
+}
+.skill-card {
+background: var(–black);
+padding: 48px 36px;
+position: relative;
+overflow: hidden;
+transition: background 0.4s;
+}
+.skill-card::before {
+content: ‘’;
+position: absolute;
+bottom: 0; left: 0;
+width: 100%;
+height: 2px;
+background: var(–gold);
+transform: scaleX(0);
+transform-origin: left;
+transition: transform 0.4s ease;
+}
+.skill-card:hover::before { transform: scaleX(1); }
+.skill-card:hover { background: var(–charcoal); }
+.skill-icon {
+font-size: 1.8rem;
+margin-bottom: 20px;
+display: block;
+}
+.skill-name {
+font-family: ‘Playfair Display’, serif;
+font-size: 1.25rem;
+font-weight: 700;
+color: var(–cream);
+margin-bottom: 12px;
+}
+.skill-desc {
+font-size: 0.82rem;
+color: var(–muted);
+line-height: 1.8;
+}
+.skill-tags {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+margin-top: 20px;
+}
+.tag {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.6rem;
+letter-spacing: 0.12em;
+color: var(–gold);
+text-transform: uppercase;
+border: 1px solid var(–border);
+padding: 4px 10px;
+}
+
+/* EDUCATION */
+#education {
+background: var(–charcoal);
+border-top: 1px solid var(–border);
+border-bottom: 1px solid var(–border);
+}
+.edu-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 40px;
+margin-top: 60px;
+}
+.edu-card {
+border: 1px solid var(–border);
+padding: 48px 40px;
+position: relative;
+transition: border-color 0.3s;
+}
+.edu-card:hover { border-color: var(–gold); }
+.edu-year {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.62rem;
+letter-spacing: 0.2em;
+color: var(–gold);
+text-transform: uppercase;
+margin-bottom: 24px;
+}
+.edu-degree {
+font-family: ‘Playfair Display’, serif;
+font-size: 1.4rem;
+font-weight: 700;
+margin-bottom: 10px;
+line-height: 1.2;
+}
+.edu-school {
+font-size: 0.85rem;
+color: var(–muted);
+margin-bottom: 20px;
+}
+.edu-detail {
+font-size: 0.8rem;
+color: var(–muted);
+line-height: 1.7;
+border-top: 1px solid var(–border);
+padding-top: 20px;
+margin-top: 20px;
+}
+.edu-badge {
+position: absolute;
+top: 40px; right: 40px;
+width: 48px; height: 48px;
+background: var(–gold);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.2rem;
+}
+
+/* SERVICES */
+#services { background: var(–black); }
+.services-list {
+margin-top: 60px;
+border-top: 1px solid var(–border);
+}
+.service-item {
+display: grid;
+grid-template-columns: 60px 1fr auto;
+align-items: center;
+gap: 40px;
+padding: 36px 0;
+border-bottom: 1px solid var(–border);
+transition: padding 0.3s;
+cursor: default;
+}
+.service-item:hover { padding-left: 20px; }
+.service-num {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.65rem;
+letter-spacing: 0.15em;
+color: var(–gold);
+}
+.service-name {
+font-family: ‘Playfair Display’, serif;
+font-size: 1.15rem;
+font-weight: 700;
+transition: color 0.3s;
+}
+.service-item:hover .service-name { color: var(–gold); }
+.service-arrow {
+font-size: 1.2rem;
+color: var(–gold);
+opacity: 0;
+transition: opacity 0.3s, transform 0.3s;
+}
+.service-item:hover .service-arrow { opacity: 1; transform: translateX(8px); }
+
+/* CONTACT */
+#contact {
+background: var(–off-black);
+border-top: 1px solid var(–border);
+text-align: center;
+display: flex;
+flex-direction: column;
+align-items: center;
+}
+#contact .section-label { justify-content: center; }
+#contact .section-label::before { display: none; }
+.contact-subtext {
+font-size: 0.88rem;
+color: var(–muted);
+max-width: 400px;
+line-height: 1.9;
+margin-bottom: 48px;
+}
+.contact-email {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(1.5rem, 3vw, 2.5rem);
+font-weight: 700;
+color: var(–gold);
+text-decoration: none;
+border-bottom: 1px solid var(–border);
+padding-bottom: 8px;
+transition: border-color 0.3s;
+display: inline-block;
+margin-bottom: 60px;
+}
+.contact-email:hover { border-color: var(–gold); }
+.social-row {
+display: flex;
+gap: 32px;
+list-style: none;
+}
+.social-row a {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.65rem;
+letter-spacing: 0.18em;
+color: var(–muted);
+text-decoration: none;
+text-transform: uppercase;
+transition: color 0.3s;
+}
+.social-row a:hover { color: var(–gold); }
+
+/* FOOTER */
+footer {
+padding: 32px 60px;
+border-top: 1px solid var(–border);
+display: flex;
+justify-content: space-between;
+align-items: center;
+background: var(–black);
+}
+footer p {
+font-family: ‘DM Mono’, monospace;
+font-size: 0.6rem;
+letter-spacing: 0.14em;
+color: var(–muted);
+text-transform: uppercase;
+}
+footer .gold-dot {
+color: var(–gold);
+font-size: 1.2rem;
+line-height: 1;
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(30px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+from { opacity: 0; }
+to   { opacity: 1; }
+}
+@keyframes scrollPulse {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.3; }
+}
+
+/* Reveal on scroll */
+.reveal {
+opacity: 0;
+transform: translateY(40px);
+transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible {
+opacity: 1;
+transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+nav { padding: 20px 28px; }
+.hero { grid-template-columns: 1fr; }
+.hero-right { display: none; }
+.hero-left { padding: 120px 28px 80px; }
+section { padding: 80px 28px; }
+#about { grid-template-columns: 1fr; gap: 40px; }
+.skills-grid { grid-template-columns: 1fr; }
+.edu-grid { grid-template-columns: 1fr; }
+footer { flex-direction: column; gap: 12px; text-align: center; }
+.nav-links { display: none; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+
+<nav id="navbar">
+  <a href="#" class="nav-logo">L. Turner</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+  <div class="hero-left">
+    <p class="hero-tag">// Bookkeeper & Technology Professional</p>
+    <h1 class="hero-name">
+      Lamar<br/>
+      <span>Turner.</span>
+    </h1>
+    <p class="hero-title">
+      McCombs School of Business · Management Information Systems<br/>
+      Bridging financial precision with modern technology.
+    </p>
+    <div class="hero-cta">
+      <a href="#services" class="btn-primary">My Services</a>
+      <a href="#contact" class="btn-ghost">Get In Touch</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-wrapper">
+      <img src="/mnt/user-data/uploads/IMG_8976.jpeg" alt="Lamar Turner" />
+    </div>
+  </div>
+  <p class="hero-vert">Precision · Integrity · Innovation</p>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ABOUT -->
+
+<section id="about">
+  <div class="about-left reveal">
+    <p class="section-label">About Me</p>
+    <h2 class="section-title">Finance meets<br/>technology.</h2>
+    <div class="about-text">
+      <p>I'm <strong>Lamar Turner</strong>, a finance and technology professional with a foundation in <strong>Management Information Systems</strong> from the McCombs School of Business at UT Austin — one of the nation's top-ranked business programs.</p>
+      <p>My work sits at the intersection of <strong>accurate bookkeeping</strong> and <strong>modern software solutions</strong>. I leverage Python, MySQL, and systems design to bring clarity, automation, and insight to financial operations.</p>
+      <p>Trained through <strong>CourseCareers</strong> in applied tech skills, I combine academic rigor with hands-on technical ability to deliver results that go beyond the ledger.</p>
+    </div>
+  </div>
+  <div class="about-stats reveal">
+    <div class="stat-box">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Accuracy Rate</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">5+</div>
+      <div class="stat-label">Core Tech Skills</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">UT</div>
+      <div class="stat-label">McCombs Business</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">MIS</div>
+      <div class="stat-label">Major: Info Systems</div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+
+<section id="skills">
+  <div class="reveal">
+    <p class="section-label">Expertise</p>
+    <h2 class="section-title">Tools & capabilities.</h2>
+  </div>
+  <div class="skills-grid reveal">
+    <div class="skill-card">
+      <span class="skill-icon">🐍</span>
+      <div class="skill-name">Python</div>
+      <div class="skill-desc">Automating financial workflows, building data pipelines, and scripting reconciliation processes with clean, maintainable code.</div>
+      <div class="skill-tags">
+        <span class="tag">Automation</span>
+        <span class="tag">Scripting</span>
+        <span class="tag">Data</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🗃️</span>
+      <div class="skill-name">MySQL</div>
+      <div class="skill-desc">Designing and querying relational databases for financial records, transaction logs, and audit-ready reporting.</div>
+      <div class="skill-tags">
+        <span class="tag">Databases</span>
+        <span class="tag">Queries</span>
+        <span class="tag">Reports</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🎨</span>
+      <div class="skill-name">Design</div>
+      <div class="skill-desc">Creating intuitive interfaces and professional financial dashboards that communicate data clearly to stakeholders.</div>
+      <div class="skill-tags">
+        <span class="tag">UI/UX</span>
+        <span class="tag">Dashboards</span>
+        <span class="tag">Visual</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">🔬</span>
+      <div class="skill-name">Research</div>
+      <div class="skill-desc">Deep-dive analysis of financial systems, compliance frameworks, and industry best practices to inform strategy.</div>
+      <div class="skill-tags">
+        <span class="tag">Analysis</span>
+        <span class="tag">Compliance</span>
+        <span class="tag">Strategy</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">✅</span>
+      <div class="skill-name">Testing & QA</div>
+      <div class="skill-desc">Rigorous testing of financial software and processes — because one error in the books can cascade into major problems.</div>
+      <div class="skill-tags">
+        <span class="tag">QA</span>
+        <span class="tag">Validation</span>
+        <span class="tag">Auditing</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <span class="skill-icon">📊</span>
+      <div class="skill-name">Bookkeeping</div>
+      <div class="skill-desc">Meticulous records management, reconciliation, financial statements, and reporting aligned with GAAP standards.</div>
+      <div class="skill-tags">
+        <span class="tag">GAAP</span>
+        <span class="tag">Ledgers</span>
+        <span class="tag">Reports</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+
+<section id="education">
+  <div class="reveal">
+    <p class="section-label">Education</p>
+    <h2 class="section-title">The foundation.</h2>
+  </div>
+  <div class="edu-grid reveal">
+    <div class="edu-card">
+      <div class="edu-badge">🎓</div>
+      <div class="edu-year">McCombs School of Business · UT Austin</div>
+      <div class="edu-degree">B.S. Management Information Systems</div>
+      <div class="edu-school">University of Texas at Austin</div>
+      <div class="edu-detail">
+        One of the top business programs in the nation. MIS coursework bridges business operations, data management, and systems analysis — the perfect lens for modern bookkeeping and financial technology.
+      </div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-badge">💻</div>
+      <div class="edu-year">Applied Technology Training</div>
+      <div class="edu-degree">CourseCareers Tech Program</div>
+      <div class="edu-school">Professional Development</div>
+      <div class="edu-detail">
+        Hands-on training in real-world tech skills including Python development, database management, software testing, and IT fundamentals — translating classroom knowledge into industry-ready capabilities.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+
+<section id="services">
+  <div class="reveal">
+    <p class="section-label">What I Offer</p>
+    <h2 class="section-title">Services.</h2>
+  </div>
+  <div class="services-list reveal">
+    <div class="service-item">
+      <span class="service-num">01</span>
+      <div>
+        <div class="service-name">Full-Charge Bookkeeping</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">A/R, A/P, bank reconciliation, monthly close</div>
+      </div>
+      <span class="service-arrow">→</span>
+    </div>
+    <div class="service-item">
+      <span class="service-num">02</span>
+      <div>
+        <div class="service-name">Financial Reporting & Analysis</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">P&L, balance sheets, cash flow statements</div>
+      </div>
+      <span class="service-arrow">→</span>
+    </div>
+    <div class="service-item">
+      <span class="service-num">03</span>
+      <div>
+        <div class="service-name">Bookkeeping Automation</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">Python scripts & MySQL to streamline your workflows</div>
+      </div>
+      <span class="service-arrow">→</span>
+    </div>
+    <div class="service-item">
+      <span class="service-num">04</span>
+      <div>
+        <div class="service-name">Systems Design & Implementation</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">Setting up accounting software and database structures</div>
+      </div>
+      <span class="service-arrow">→</span>
+    </div>
+    <div class="service-item">
+      <span class="service-num">05</span>
+      <div>
+        <div class="service-name">Audit Preparation & QA Review</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">Ensuring accuracy and compliance before audits</div>
+      </div>
+      <span class="service-arrow">→</span>
+    </div>
+    <div class="service-item">
+      <span class="service-num">06</span>
+      <div>
+        <div class="service-name">Small Business Consulting</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">Financial clarity for startups and growing businesses</div>
+      </div>
+      <span class="service-arrow">→</span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+
+<section id="contact">
+  <p class="section-label reveal">Contact</p>
+  <h2 class="section-title reveal">Let's work together.</h2>
+  <p class="contact-subtext reveal">
+    Ready to bring precision and technology to your finances? Reach out and let's talk about how I can help your business thrive.
+  </p>
+  <a href="mailto:lamar@example.com" class="contact-email reveal">lamar.turner@email.com</a>
+  <ul class="social-row reveal">
+    <li><a href="#">LinkedIn</a></li>
+    <li><a href="#">GitHub</a></li>
+    <li><a href="#">Resume</a></li>
+  </ul>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+  <p>© 2025 Lamar Turner — All Rights Reserved</p>
+  <span class="gold-dot">◆</span>
+  <p>McCombs School of Business · MIS</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 5 + 'px';
+    cursor.style.top = my - 5 + 'px';
+  });
+
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx - 18 + 'px';
+    ring.style.top = ry - 18 + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.style.transform = 'scale(2.5)');
+    el.addEventListener('mouseleave', () => cursor.style.transform = 'scale(1)');
+  });
+
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => obs.observe(r));
+</script>
+
+</body>
+</html>
